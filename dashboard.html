@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Student Dashboard</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+
+  /* Root variables for dark and light mode */
+  :root {
+    --clr-bg-dark: #0d1117;
+    --clr-bg-light: #f5f7fa;
+    --clr-text-dark: #c9d1d9;
+    --clr-text-light: #222;
+    --clr-primary: #58a6ff;
+    --clr-card-dark: #161b22;
+    --clr-card-light: #fff;
+    --clr-shadow-dark: rgba(0,0,0,0.7);
+    --clr-shadow-light: rgba(0,0,0,0.1);
+  }
+
+  /* Global reset and font */
+  * {
+    margin: 0; padding: 0; box-sizing: border-box;
+  }
+  body {
+    font-family: 'Poppins', sans-serif;
+    background-color: var(--clr-bg-dark);
+    color: var(--clr-text-dark);
+    transition: background-color 0.5s, color 0.5s;
+  }
+
+  body.light {
+    background-color: var(--clr-bg-light);
+    color: var(--clr-text-light);
+  }
+
+  /* Scroll behavior smooth */
+  html {
+    scroll-behavior: smooth;
+  }
+
+  /* Navbar */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    background: var(--clr-card-dark);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.8rem 2rem;
+    box-shadow: 0 2px 6px var(--clr-shadow-dark);
+    z-index: 1000;
+    transition: background-color 0.5s;
+  }
+  body.light nav {
+    background: var(--clr-card-light);
+    box-shadow: 0 2px 6px var(--clr-shadow-light);
+  }
+
+  nav .logo {
+    font-weight: 600;
+    font-size: 1.5rem;
+    color: var(--clr-primary);
+    letter-spacing: 2px;
+    cursor: default;
+  }
+
+  nav ul {
+    list-style: none;
+    display: flex;
+    gap: 1.8rem;
+  }
+  nav ul li {
+    cursor: pointer;
+  }
+  nav ul li a {
+    color: var(--clr-text-dark);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 1rem;
+    transition: color 0.3s;
+  }
+  body.light nav ul li a {
+    color: var(--clr-text-light);
+  }
+  nav ul li a:hover,
+  nav ul li a.active {
+    color: var(--clr-primary);
+  }
+
+  /* Dark/light toggle button */
+  #mode-toggle {
+    background: none;
+    border: 2px solid var(--clr-primary);
+    color: var(--clr-primary);
+    padding: 0.3rem 0.7rem;
+    border-radius: 30px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.3s, color 0.3s;
+  }
+  #mode-toggle:hover {
+    background-color: var(--clr-primary);
+    color: white;
+  }
+  body.light #mode-toggle {
+    border-color: var(--clr-primary);
+    color: var(--clr-primary);
+  }
+
+  /* Main container */
+  main {
+    padding: 6rem 2rem 4rem;
+    max-width: 1200px;
+    margin: auto;
+  }
+
+  /* Section Titles */
+  section h2 {
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    background: linear-gradient(45deg, #58a6ff, #f0f, #f39c12);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: textGradient 5s ease infinite;
+  }
+  @keyframes textGradient {
+    0%, 100% {background-position: 0%;}
+    50% {background-position: 100%;}
+  }
+
+  section p.lead {
+    font-size: 1.1rem;
+    max-width: 700px;
+    margin-bottom: 2rem;
+    color: var(--clr-primary);
+    opacity: 0.8;
+  }
+  body.light section p.lead {
+    color: #555;
+  }
+
+  /* Cards container */
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(280px,1fr));
+    gap: 1.8rem;
+  }
+
+  /* Individual card */
+  .card {
+    background-color: var(--clr-card-dark);
+    color: var(--clr-text-dark);
+    padding: 1.8rem 1.5rem;
+    border-radius: 16px;
+    box-shadow: 0 5px 15px var(--clr-shadow-dark);
+    transition: transform 0.3s ease, box-shadow 0.3s ease, background-color 0.5s;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  body.light .card {
+    background-color: var(--clr-card-light);
+    color: var(--clr-text-light);
+    box-shadow: 0 5px 15px var(--clr-shadow-light);
+  }
+  .card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 15px 30px var(--clr-primary);
+  }
+
+  /* Card icon */
+  .card .icon {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+    background: linear-gradient(45deg, #58a6ff, #f0f, #f39c12);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: textGradient 5s ease infinite;
+  }
+
+  /* Card title */
+  .card h3 {
+    margin-bottom: 0.6rem;
+    font-weight: 700;
+  }
+
+  /* Card description */
+  .card p {
+    font-size: 0.95rem;
+    opacity: 0.8;
+    margin-bottom: 1.4rem;
+  }
+
+  /* Buttons inside cards */
+  .card button {
+    background-color: var(--clr-primary);
+    border: none;
+    color: white;
+    padding: 0.6rem 1.3rem;
+    border-radius: 30px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(88,166,255,0.5);
+    transition: background-color 0.3s ease;
+  }
+  .card button:hover {
+    background-color: #f39c12;
+    box-shadow: 0 6px 15px rgba(243,156,18,0.7);
+  }
+  body.light .card button {
+    box-shadow: 0 4px 12px rgba(88,166,255,0.4);
+  }
+
+  /* Sections spacing */
+  section {
+    margin-bottom: 4rem;
+  }
+
+  /* Footer */
+  footer {
+    text-align: center;
+    padding: 2rem 1rem;
+    font-size: 0.9rem;
+    color: var(--clr-primary);
+    opacity: 0.7;
+    border-top: 1px solid var(--clr-primary);
+  }
+  body.light footer {
+    color: var(--clr-primary);
+  }
+
+  /* Scroll to top button */
+  #scroll-top {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    background: var(--clr-primary);
+    border: none;
+    padding: 0.7rem 1rem;
+    border-radius: 50%;
+    cursor: pointer;
+    box-shadow: 0 5px 10px rgba(88,166,255,0.6);
+    transition: opacity 0.3s ease;
+    opacity: 0.7;
+    font-size: 1.5rem;
+    z-index: 1000;
+  }
+  #scroll-top:hover {
+    opacity: 1;
+  }
+
+  /* Animate container text fade in */
+  .animated-text {
+    animation: fadeInUp 1.5s ease forwards;
+    opacity: 0;
+  }
+  .animated-text.delay-1 {
+    animation-delay: 0.3s;
+  }
+  .animated-text.delay-2 {
+    animation-delay: 0.6s;
+  }
+  .animated-text.delay-3 {
+    animation-delay: 0.9s;
+  }
+  @keyframes fadeInUp {
+    0% {
+      opacity: 0;
+      transform: translateY(15px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">StudentTracker</div>
+  <ul>
+    <li><a href="#home" class="active">Home</a></li>
+    <li><a href="#tools">Tools</a></li>
+    <li><a href="#contact">Contact Us</a></li>
+    <li><a href="#author">Author</a></li>
+  </ul>
+  <button id="mode-toggle" aria-label="Toggle dark/light mode">Light Mode</button>
+</nav>
+
+<main>
+
+  <section id="home">
+    <h2 class="animated-text">Welcome to Student Tracker</h2>
+    <p class="lead animated-text delay-1">
+      Your all-in-one platform for academic tools and resources. Navigate smoothly and get insights on CGPA, attendance, and more.
+    </p>
+  </section>
+
+  <section id="tools">
+    <h2 class="animated-text">🛠️ Tools</h2>
+    <div class="cards">
+      <div class="card">
+        <div class="icon">🧮</div>
+        <h3>CGPA Calculator</h3>
+        <p>Calculate your cumulative GPA with LPU's grading system</p>
+        <button onclick="window.open('CGPA.html', '_blank')">Try Now</button>
+      </div>
+
+      
+      <div class="card">
+        <div class="icon">💹</div>
+        <h3>CGPA Predictor</h3>
+        <p>To get targerted CGPA how much tgpa in the next sem is required with the help of credits</p>
+        <button onclick="window.open('predictcgpa.html', '_blank')">Try Now</button>
+      </div>
+
+
+      <div class="card">
+        <div class="icon">📅</div>
+        <h3>Attendance Tracker</h3>
+        <p>Monitor attendance  and predictions about how many classes you can bunk</p>
+        <button onclick="alert('Attendance Tracker will be coming soon!')">Try Now</button>
+      </div>
+    </div>
+  </section>
+<footer style="margin-top: 4rem; padding: 2rem 1rem; background: var(--clr-card-dark); color: var(--clr-text-dark); text-align: center; font-size: 1rem; border-top: 1px solid var(--clr-primary);">
+  <p>Author: <strong>Naveen Kumar</strong></p>
+  <p>
+    <a href="https://www.linkedin.com/in/naveen53" target="_blank" rel="noopener" style="color: var(--clr-primary); text-decoration: none; margin: 0 0.8rem;">LinkedIn</a> |
+    <a href="https://www.github.com/Naveen2-G" target="_blank" rel="noopener" style="color: var(--clr-primary); text-decoration: none; margin: 0 0.8rem;">GitHub</a> |
+    <a href="mailto:naveengudela7@gmail.com" style="color: var(--clr-primary); text-decoration: none; margin: 0 0.8rem;">Email</a>
+  </p>
+  <p style="opacity: 0.7; margin-top: 1rem;">© 2025 StudentTracker. All rights reserved.</p>
+</footer>
+
+</main>
+
+<button id="scroll-top" title="Scroll to top">⬆️</button>
+
+<script>
+  // Dark/light mode toggle
+  const toggleBtn = document.getElementById('mode-toggle');
+  const body = document.body;
+  toggleBtn.addEventListener('click', () => {
+    body.classList.toggle('light');
+    if(body.classList.contains('light')){
+      toggleBtn.textContent = 'Dark Mode';
+    } else {
+      toggleBtn.textContent = 'Light Mode';
+    }
+  });
+
+  // Scroll spy highlight nav active link
+  const sections = document.querySelectorAll('section');
+  const navLinks = document.querySelectorAll('nav ul li a');
+
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(section => {
+      const sectionTop = section.offsetTop - 80;
+      if(window.scrollY >= sectionTop){
+        current = section.getAttribute('id');
+      }
+    });
+    navLinks.forEach(link => {
+      link.classList.remove('active');
+      if(link.getAttribute('href').includes(current)){
+        link.classList.add('active');
+      }
+    });
+  });
+
+  // Scroll to top button functionality
+  const scrollTopBtn = document.getElementById('scroll-top');
+  scrollTopBtn.addEventListener('click', () => {
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  });
+
+  // Simple form submit prevent default
+  document.querySelector('form').addEventListener('submit', e => {
+    e.preventDefault();
+    alert('Message sent! Thank you for contacting us.');
+  });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Attendance Studio — Subject-wise Tracker</title>
+  <style>
+    :root {
+      --bg: #0e1013;
+      --panel: #151922;
+      --card: #1b2030;
+      --muted: #9aa4b2;
+      --text: #e6eaf0;
+      --accent: #64d2a3;
+      --warn: #ffb020;
+      --danger: #ff6464;
+      --link: #7ab7ff;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+    }
+    .light {
+      --bg: #f7f9fc; --panel: #ffffff; --card: #f1f5fb; --muted: #5b6675; --text: #0f141c; --accent: #0ab984; --warn: #c77a00; --danger: #d03a3a; --link:#2e73ff; --shadow: 0 10px 24px rgba(2,17,46,.08);
+    }
+
+    * { box-sizing: border-box }
+    html, body { height: 100% }
+    body {
+      margin: 0;
+      font-family: ui-rounded, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      background: radial-gradient(1200px 800px at 80% -10%, rgba(100,210,163,.15), transparent 60%),
+                  radial-gradient(800px 600px at -10% 20%, rgba(122,183,255,.12), transparent 60%),
+                  var(--bg);
+      color: var(--text);
+    }
+    .app { max-width: 1200px; margin: 24px auto; padding: 0 16px; }
+
+    /* Header */
+    .header { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; }
+    .title { font-size: 22px; font-weight: 700; letter-spacing: .2px; }
+    .controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .chip { display:inline-flex; align-items:center; gap:8px; background: var(--panel); border: 1px solid rgba(255,255,255,.06); border-radius: 999px; padding: 8px 12px; box-shadow: var(--shadow); }
+    .chip input { width: 64px; text-align: center; }
+
+    /* Inputs */
+    input[type="text"], input[type="number"], select, button { border: 0; outline: 0; }
+    input[type="text"], input[type="number"], select {
+      background: var(--card); color: var(--text); padding: 6px 8px; border-radius: 8px; border: 1px solid rgba(255,255,255,.06);
+    }
+    input[type="number"] { -moz-appearance: textfield; }
+    input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+    button { background: linear-gradient(135deg, var(--link), #5d8fff); color: #fff; padding: 10px 14px; border-radius: 12px; font-weight: 600; box-shadow: var(--shadow); cursor:pointer; transition: transform .06s ease; }
+    button:hover { transform: translateY(-1px); }
+    .btn-ghost { background: transparent; border:1px solid rgba(255,255,255,.12); color: var(--text); }
+
+    /* Layout */
+    .grid { display: grid; grid-template-columns: 1.7fr .3fr 1fr; gap: 16px; margin-top: 16px; }
+    @media (max-width: 980px){ .grid{ grid-template-columns: 1fr; } }
+
+    .panel { background: var(--panel); border: 1px solid rgba(255,255,255,.06); border-radius: 18px; padding: 16px; box-shadow: var(--shadow); }
+    .panel h3 { margin: 0 0 8px 0; font-size: 16px; letter-spacing: .2px; opacity:.95; }
+
+    /* Subjects */
+    .toolbar { display:flex; flex-wrap: wrap; gap:8px; margin-bottom: 12px; align-items: center; }
+    .subjects { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+    .card { 
+      background: var(--card); 
+      border: 1px solid rgba(255,255,255,.06); 
+      border-radius: 16px; 
+      padding: 16px; 
+      display: flex; 
+      flex-direction: column; 
+      gap: 12px; 
+      position: relative; 
+      overflow: hidden; 
+      box-shadow: var(--shadow); 
+      min-height: 180px;
+    }
+    .card:hover { outline: 1px solid rgba(122,183,255,.25); }
+    .row { display: flex; gap: 8px; align-items: center; }
+    .row.grow > * { flex: 1; }
+    .name { 
+      font-weight: 700; 
+      font-size: 13px; 
+      letter-spacing: .3px;
+      line-height: 1.3;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .bar { 
+      height: 8px; 
+      background: rgba(255,255,255,.08); 
+      border-radius: 999px; 
+      overflow: hidden; 
+      margin: 4px 0;
+    }
+    .fill { 
+      height: 100%; 
+      width: 0%; 
+      background: var(--accent); 
+      transition: width .6s ease; 
+    }
+
+    .chip-status { 
+      font-size: 11px; 
+      padding: 4px 8px; 
+      border-radius: 999px; 
+      background: rgba(100,210,163,.15); 
+      color: var(--accent); 
+      width: fit-content;
+      white-space: nowrap;
+    }
+    .chip-warn { background: rgba(255,176,32,.15); color: var(--warn); }
+    .chip-danger { background: rgba(255,100,100,.18); color: var(--danger); }
+
+    .muted { 
+      color: var(--muted); 
+      font-size: 11px; 
+      line-height: 1.3;
+    }
+
+    /* Responsive adjustments for percentage display */
+    @media (max-width: 768px) {
+      .card {
+        padding: 12px;
+        min-height: 160px;
+      }
+      .name {
+        font-size: 12px;
+      }
+      .chip-status {
+        font-size: 10px;
+        padding: 3px 6px;
+      }
+    }
+
+    /* Better percentage visibility */
+    .percentage-display {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text);
+      text-align: center;
+      margin: 4px 0;
+      text-shadow: 0 0 8px rgba(0,0,0,0.3);
+    }
+
+    .percentage-value {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--accent);
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(100,210,163,0.1);
+    }
+    .danger { color: var(--danger); }
+    .accent { color: var(--accent); }
+    .warn { color: var(--warn); }
+
+    .icon-btn { position: absolute; top: 10px; right: 10px; background: transparent; border:1px solid rgba(255,255,255,.12); padding: 6px 8px; border-radius: 10px; font-size: 12px; }
+
+    /* Meter */
+     .meter { display:grid; place-items:center; aspect-ratio:1/1; border-radius: 50%; background:
+      conic-gradient(var(--meter-color, var(--accent)) var(--deg,0deg), rgba(255,255,255,.08) 0);
+      position: relative; width: 170px; margin: 10px auto; }
+    .meter::after { content:""; position:absolute; inset: 10px; border-radius:50%; background: var(--panel); border:1px solid rgba(255,255,255,.06); }
+    .meter > .value { 
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 50px;       /* Bigger for better visibility */
+  font-weight: 900;
+  color: red;  /* Use accent color */
+  text-shadow: 0 0 8px rgba(0,0,0,0.3);
+
+ }
+    .meter > .sub { position:absolute; margin-top: 72px; font-size: 12px; color: var(--muted); }
+
+    /* Dynamic color classes for meter based on percentage */
+    .meter.excellent { --meter-color: var(--accent); }
+    .meter.good { --meter-color: #22c55e; }
+    .meter.average { --meter-color: var(--warn); }
+    .meter.poor { --meter-color: var(--danger); }
+    .meter.metercritical { --meter-color: #dc2626; }
+
+    /* Dynamic color classes for percentage text */
+    .meter > .value.excellent { color: var(--accent); }
+    .meter > .value.good { color: #22c55e; }
+    .meter > .value.average { color: var(--warn); }
+    .meter > .value.poor { color: var(--danger); }
+    .meter > .value.critical { color: #dc2626; }
+
+    /* Insights */
+    .stat { display:flex; justify-content: space-between; padding: 8px 10px; background: var(--card); border:1px solid rgba(255,255,255,.06); border-radius: 12px; margin-bottom: 8px; }
+
+    /* Tips */
+    .tips li { margin: 8px 0; color: var(--muted); }
+
+    /* Toast */
+    .toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: var(--panel); border:1px solid rgba(255,255,255,.12); color: var(--text); padding: 10px 14px; border-radius: 12px; box-shadow: var(--shadow); opacity:0; pointer-events:none; transition: opacity .2s ease, transform .2s ease; }
+    .toast.show { opacity:1; transform: translateX(-50%) translateY(-4px); }
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+    <div class="header">
+      <div class="title">Attendance Studio <span class="muted">· subject-wise</span></div>
+      <div class="controls">
+        <div class="chip" title="Target attendance threshold">
+          Target %
+          <input type="number" id="target" min="50" max="100" step="1" value="75"/>
+        </div>
+        <div class="chip">
+          <input type="text" id="search" placeholder="Search subject…"/>
+        </div>
+        <select id="sort">
+          <option value="custom">Sort: Custom</option>
+          <option value="name">Sort: Name</option>
+          <option value="high">Sort: Highest %</option>
+          <option value="low">Sort: Lowest %</option>
+        </select>
+        <button id="add">+ Add subject</button>
+        <button class="btn-ghost" id="export">Export CSV</button>
+        <button class="btn-ghost" id="theme">Toggle Theme</button>
+        <button class="btn-ghost" id="reset">Reset</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <!-- Subjects -->
+      <section class="panel" id="subjectsPanel">
+        <h3>Subjects</h3>
+        <div class="toolbar muted">Inline edit name, total, attended. Values auto-save.</div>
+        <div class="subjects" id="list"></div>
+      </section>
+
+      <!-- Meter Center -->
+      <section class="panel" id="meterPanel">
+        <h3>Overall</h3>
+            <div class="meter" id="meter" style="--deg:0deg">
+              <div class="value" id="overallPct">--%</div>
+              <div class="sub" id="overallSub">target 75%</div> 
+            </div>
+        <div class="muted" id="overallMsg">Add subjects to begin.</div>
+        <div class="stat">
+          <span>Total / Attended</span>
+          <strong id="totals">0 / 0</strong>
+        </div>
+        <div class="stat">
+          <span>Bunk allowance</span>
+          <strong id="bunks">0</strong>
+        </div>
+        <div class="stat">
+          <span>To reach target</span>
+          <strong id="toTarget">0</strong>
+        </div>
+      </section>
+
+      <!-- Insights & Planner -->
+      <section class="panel">
+        <h3>Insights & Planner</h3>
+        <div class="stat"><span>Highest %</span><strong id="hi">--</strong></div>
+        <div class="stat"><span>Lowest %</span><strong id="lo">--</strong></div>
+        <div class="stat"><span>Subjects @ target</span><strong id="atTarget">--</strong></div>
+
+        <div class="card">
+          <div class="row grow">
+            <input type="number" id="planUpcoming" placeholder="Upcoming classes" value="6"/>
+            <input type="text" id="planSubject" placeholder="Subject (optional)"/>
+          </div>
+          <div class="row grow">
+            <button id="planCalc">Plan bunk / attend</button>
+          </div>
+          <div class="muted" id="planOut">Tip: leave subject empty to plan overall.</div>
+        </div>
+
+        <div class="card tips">
+          <strong>Smart Tips</strong>
+          <ul id="tips">
+            <li>Keep risky subjects above the target for 2 consecutive weeks.</li>
+            <li>Distribute bunks: avoid skipping the same subject repeatedly.</li>
+            <li>Update after each class; small drifts compound quickly.</li>
+          </ul>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Saved</div>
+
+ <script>
+  // --- Utilities ---
+  const $ = (q, el=document) => el.querySelector(q);
+  const $$ = (q, el=document) => Array.from(el.querySelectorAll(q));
+
+  const storeKey = 'attendStudio.v1';
+  const defaultState = { target: 75, theme: 'dark', order: [], subjects: [] };
+  let state = load();
+
+  function load(){
+    try{ return Object.assign({}, defaultState, JSON.parse(localStorage.getItem(storeKey)) || {}); }catch(e){ return {...defaultState}; }
+  }
+  function save(){ localStorage.setItem(storeKey, JSON.stringify(state)); toast('Saved'); }
+  function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'), 1200); }
+
+  // --- Math helpers ---
+  function pct(att, tot){ return tot>0 ? (att/tot)*100 : 0; }
+  function maxBunks(att, tot, p){ if(tot<=0) return 0; const x = Math.floor(Math.max(0, (att/(p/100)) - tot)); return x; }
+  function needToReach(att, tot, p){ if(p>=100) return Infinity; const num = (p/100)*tot - att; const den = 1 - (p/100); const y = Math.ceil(Math.max(0, num/den)); return y; }
+
+  // --- Render ---
+  const app = $('#app');
+  if(state.theme==='light') app.classList.add('light');
+
+  const targetInput = $('#target');
+  const searchInput = $('#search');
+  const sortSel = $('#sort');
+
+  targetInput.value = state.target;
+  $('#overallSub').textContent = `target ${state.target}%`;
+
+  $('#add').addEventListener('click', ()=>{
+    const id = crypto.randomUUID();
+    state.subjects.push({ id, name: 'New Subject', total: 0, attended: 0, history: [] });
+    state.order.push(id);
+    save();
+    render();
+  });
+  $('#export').addEventListener('click', exportCSV);
+  $('#theme').addEventListener('click', ()=>{ app.classList.toggle('light'); state.theme = app.classList.contains('light')? 'light':'dark'; save(); });
+  $('#reset').addEventListener('click', ()=>{ if(confirm('Clear all data?')){ state = {...defaultState}; save(); render(); }});
+
+  targetInput.addEventListener('input', ()=>{ let v = Math.min(100, Math.max(50, Number(targetInput.value||75))); state.target = v; $('#overallSub').textContent = `target ${v}%`; save(); render(); });
+  searchInput.addEventListener('input', render);
+  sortSel.addEventListener('change', render);
+
+  $('#planCalc').addEventListener('click', ()=>{
+    const upcoming = Math.max(0, Number($('#planUpcoming').value||0));
+    const subName = ($('#planSubject').value||'').trim();
+    const p = state.target;
+    if(!subName){
+      const {att, tot} = totals();
+      const bunk = maxBunks(att, tot, p);
+      const need = needToReach(att, tot, p);
+      const cap = Math.min(bunk, upcoming);
+      $('#planOut').innerHTML = `<span class="accent">Overall:</span> with ${upcoming} upcoming classes, you can safely skip <strong>${cap}</strong>. If you are below target, attend at least <strong>${Math.min(need, upcoming)}</strong> of them.`;
+    } else {
+      const s = state.subjects.find(x=>x.name.toLowerCase()===subName.toLowerCase());
+      if(!s){ $('#planOut').innerHTML = `<span class="danger">No subject named "${subName}"</span>`; return; }
+      const bunk = maxBunks(s.attended, s.total, p);
+      const need = needToReach(s.attended, s.total, p);
+      const cap = Math.min(bunk, upcoming);
+      $('#planOut').innerHTML = `<span class="accent">${s.name}:</span> with ${upcoming} upcoming, you can skip <strong>${cap}</strong>. If below target, attend at least <strong>${Math.min(need, upcoming)}</strong>.`;
+    }
+  });
+
+  function totals(){
+    let att=0, tot=0; for(const s of state.subjects){ att+=Number(s.attended||0); tot+=Number(s.total||0); } return {att, tot};
+  }
+
+  // Keep only this global version
+  function updateOverallStats() {
+    const {att, tot} = totals();
+    const overall = pct(att, tot);
+
+    $('#overallPct').textContent = tot > 0 && Number.isFinite(overall) ? `${overall.toFixed(1)}%` : '0%';
+    $('#overallSub').textContent = `target ${state.target}%`;
+    $('#totals').textContent = `${tot} / ${att}`;
+
+    const bunkAll = maxBunks(att, tot, state.target);
+    const needAll = needToReach(att, tot, state.target);
+    $('#bunks').textContent = bunkAll;
+    $('#toTarget').textContent = needAll;
+    $('#overallMsg').textContent = tot
+      ? (overall >= state.target ? `You're safe. You can skip up to ${bunkAll} across subjects.`
+                                 : `Below target. Attend next ${needAll} to recover overall.`)
+      : 'Add subjects to begin.';
+
+    const degValue = Number.isFinite(overall) ? (overall / 100) * 360 : 0;
+    $('#meter').style.setProperty('--deg', `${degValue}deg`);
+
+  }
+
+  function escapeHtml(str=''){ return str.replace(/[&<>"']/g, m=> ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[m])); }
+
+  function exportCSV(){
+    const rows = [['Subject','Total','Attended','Percent']];
+    for(const s of state.subjects){ rows.push([s.name, s.total, s.attended, (pct(s.attended,s.total)||0).toFixed(2)]); }
+    const csv = rows.map(r=> r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+    const blob = new Blob([csv], {type: 'text/csv;charset=utf-8;'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href=url; a.download='attendance.csv'; a.click(); URL.revokeObjectURL(url);
+  }
+
+  // Drag to reorder (custom sort mode)
+  const listEl = $('#list');
+  let dragId = null;
+  listEl.addEventListener('dragstart', e=>{
+    const card = e.target.closest('.card'); if(!card) return; dragId = card.dataset.id; e.dataTransfer.setData('text/plain', dragId); });
+  listEl.addEventListener('dragover', e=>{ e.preventDefault(); });
+  listEl.addEventListener('drop', e=>{
+    e.preventDefault(); const targetCard = e.target.closest('.card'); if(!targetCard || !dragId) return;
+    const dropId = targetCard.dataset.id; if(dropId===dragId) return;
+    const order = state.order.filter(Boolean);
+    const from = order.indexOf(dragId); const to = order.indexOf(dropId);
+    order.splice(to,0, order.splice(from,1)[0]); state.order = order; save(); render();
+  });
+
+  // Make subject cards draggable
+  const observer = new MutationObserver(()=>{
+    $$('.card').forEach(c=> c.setAttribute('draggable','true'));
+  });
+  observer.observe(listEl, {childList:true});
+
+  function render(){
+    // Sorting & filtering
+    let items = [...state.subjects];
+    const q = (searchInput.value||'').toLowerCase();
+    if(q) items = items.filter(s => (s.name||'').toLowerCase().includes(q));
+    const byIdIndex = id => state.order.indexOf(id);
+    if(sortSel.value==='name') items.sort((a,b)=> (a.name||'').localeCompare(b.name||''));
+    else if(sortSel.value==='high') items.sort((a,b)=> pct(b.attended,b.total)-pct(a.attended,a.total));
+    else if(sortSel.value==='low') items.sort((a,b)=> pct(a.attended,a.total)-pct(b.attended,b.total));
+    else items.sort((a,b)=> byIdIndex(a.id)-byIdIndex(b.id));
+
+    const container = $('#list');
+    container.innerHTML = '';
+
+    for(const s of items){
+      const per = pct(s.attended, s.total);
+      const perText = Number.isFinite(per)? per.toFixed(1):'0.0';
+      const status = per < state.target ? (per < state.target-5 ? 'danger' : 'warn') : 'ok';
+      const bunk = maxBunks(s.attended, s.total, state.target);
+      const need = needToReach(s.attended, s.total, state.target);
+
+      const card = document.createElement('div'); card.className = 'card'; card.dataset.id = s.id;
+      card.innerHTML = `
+        <button class="icon-btn" title="Delete" aria-label="Delete">✕</button>
+        <div class="row" style="justify-content: space-between; align-items: flex-start;">
+          <input class="name" type="text" value="${escapeHtml(s.name)}" style="flex: 1; margin-right: 8px;" />
+          <div class="percentage-display" style="text-align: right; white-space: nowrap;">
+            <span class="percentage-value ${status}" style="font-size: 20px; font-weight: 800;">${perText}%</span>
+          </div>
+        </div>
+        <div class="row grow">
+          <input type="number" class="tot" min="0" placeholder="Total" value="${s.total}" title="Total classes" />
+          <input type="number" class="att" min="0" placeholder="Attended" value="${s.attended}" title="Attended classes" />
+        </div>
+        <div class="bar"><div class="fill" style="width:${Math.min(100,Math.max(0,per))}%; background:${status==='ok'?'var(--accent)':status==='warn'?'var(--warn)':'var(--danger)'}"></div></div>
+        <div class="row" style="justify-content:space-between;">
+          <span class="chip-status ${status==='ok'?'':(status==='warn'?'chip-warn':'chip-danger')}">
+            ${status==='ok'?'Stable ✅': status==='warn'?'Watchlist ⚠️':'Critical 🔴'}
+          </span>
+          <span class="muted" title="Max bunks before dropping below target">bunks: <strong>${bunk}</strong></span>
+        </div>
+         <div class="muted" title="Classes needed to reach target if below">
+           ${per < state.target ? 
+            `<span style="color: var(--danger); font-weight: 600;">
+             ⚠️ ${need} more class${need !== 1 ? 'es' : ''} needed to reach ${state.target}% target
+            </span>` : ''
+          }
+        </div>`;
+
+      // Events
+      card.querySelector('.icon-btn').addEventListener('click', ()=> removeSubject(s.id));
+      card.querySelector('.name').addEventListener('input', (e)=>{ s.name = e.target.value; save(); });
+      
+      // Real-time percentage update
+      const totInput = card.querySelector('.tot');
+      const attInput = card.querySelector('.att');
+      const percentDisplay = card.querySelector('.percentage-value');
+      const fillBar = card.querySelector('.fill');
+      const statusChip = card.querySelector('.chip-status');
+      const statusText = card.querySelector('.muted:last-child');
+
+      function updatePercentage() {
+        const total = Math.max(0, Number(totInput.value || 0));
+        const attended = Math.max(0, Number(attInput.value || 0));
+
+        const isValid = total >= attended;
+        if (!isValid) {
+          percentDisplay.textContent = 'Invalid';
+          percentDisplay.className = 'percentage-value danger';
+          fillBar.style.width = '0%';
+          fillBar.style.background = 'var(--danger)';
+          statusChip.className = 'chip-status chip-danger';
+          statusChip.textContent = 'Error ❌';
+          statusText.innerHTML = `<span style="color: var(--danger); font-weight: 600;">
+              ⚠️ Total classes (${total}) cannot be less than attended classes (${attended})
+          </span>`;
+          totInput.style.border = '2px solid var(--danger)';
+          attInput.style.border = '2px solid var(--danger)';
+          return;
+        }
+
+        totInput.style.border = '';
+        attInput.style.border = '';
+
+        const per = pct(attended, total);
+        const perText = Number.isFinite(per) ? per.toFixed(1) : '0.0';
+        const status = per < state.target ? (per < state.target - 5 ? 'danger' : 'warn') : 'ok';
+
+        percentDisplay.textContent = perText + '%';
+        percentDisplay.className = `percentage-value ${status}`;
+
+        fillBar.style.width = `${Math.min(100, Math.max(0, per))}%`;
+        fillBar.style.background = status === 'ok' ? 'var(--accent)' :
+            status === 'warn' ? 'var(--warn)' : 'var(--danger)';
+
+        statusChip.className = `chip-status ${status === 'ok' ? '' :
+            (status === 'warn' ? 'chip-warn' : 'chip-danger')}`;
+        statusChip.textContent = status === 'ok' ? 'Stable ✅' :
+            status === 'warn' ? 'Watchlist ⚠️' : 'Critical 🔴';
+
+        const bunk = maxBunks(attended, total, state.target);
+        const need = needToReach(attended, total, state.target);
+        if (total > 0) {
+          statusText.innerHTML = per < state.target ?
+              `Attend next <strong>${need}</strong> to recover` :
+              `You can skip <strong>${bunk}</strong> safely`;
+        } else {
+          statusText.innerHTML = 'Add classes to calculate';
+        }
+
+        const subjectIndex = state.subjects.findIndex(sub => sub.id === s.id);
+        if (subjectIndex !== -1) {
+          state.subjects[subjectIndex].total = total;
+          state.subjects[subjectIndex].attended = attended;
+        }
+        document.addEventListener("DOMContentLoaded", () => {
+          updateOverallStats();
+        });
+
+
+        // updateOverallStats();
+      }
+
+      totInput.addEventListener('input', updatePercentage);
+      attInput.addEventListener('input', updatePercentage);
+      totInput.addEventListener('blur', () => { save(); });
+      attInput.addEventListener('blur', () => { save(); });
+
+      container.appendChild(card);
+    } // <-- closes for ... of items
+
+    // Insights (after rendering)
+    const ps = state.subjects.map(s => pct(s.attended, s.total)).filter(Number.isFinite);
+    $('#hi').textContent = ps.length ? `${Math.max(...ps).toFixed(1)}%` : '--';
+    $('#lo').textContent = ps.length ? `${Math.min(...ps).toFixed(1)}%` : '--';
+    $('#atTarget').textContent = `${state.subjects.filter(s => pct(s.attended, s.total) >= state.target).length}/${state.subjects.length}`;
+
+    // Update meter once after rendering
+    updateOverallStats();
+  } // <-- closes render()
+
+  // Remove subject
+  function removeSubject(id) {
+    const i = state.subjects.findIndex(s => s.id === id);
+    if (i < 0) return;
+    state.subjects.splice(i, 1);
+    state.order = state.order.filter(x => x !== id);
+    save();
+    render();
+  }
+
+  // Initial subjects if empty (for demo UX)
+  if (state.subjects.length === 0) {
+    const s1 = { id: crypto.randomUUID(), name: 'Mathematics', total: 20, attended: 15, history: [] };
+    const s2 = { id: crypto.randomUUID(), name: 'Physics', total: 18, attended: 11, history: [] };
+    const s3 = { id: crypto.randomUUID(), name: 'DBMS', total: 16, attended: 14, history: [] };
+    state.subjects.push(s1, s2, s3);
+    state.order = [s1.id, s2.id, s3.id];
+    save();
+  }
+
+  // First render
+  render();
+</script>
+
+  
+   

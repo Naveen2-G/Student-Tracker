@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Student Tracker</title>
+    <style>
+      /* Your existing styles here, trimmed for brevity */
+      body,
+      html {
+        height: 100%;
+        font-family: "Arial", sans-serif;
+        background-image: url("gradient-bokeh-digital-business-wallpaper.jpg");
+        background-repeat: no-repeat;
+        background-size: cover;
+        background-position: center center;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+      }
+      .wrapper {
+        max-width: 350px;
+        width: 100%;
+        text-align: center;
+      }
+      .container {
+        background: rgba(255, 255, 255, 0.9);
+        padding: 30px 40px;
+        border-radius: 12px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+        color: #222;
+      }
+      input,
+      button {
+        width: 100%;
+        padding: 12px 14px;
+        font-size: 16px;
+        border-radius: 8px;
+        margin-bottom: 12px;
+      }
+      input {
+        border: 1.8px solid #ccc;
+      }
+      button {
+        background-color: #007bff;
+        border: none;
+        color: white;
+        cursor: pointer;
+        font-weight: 700;
+      }
+      button:hover {
+        background-color: #0056b3;
+      }
+      #message {
+        margin-bottom: 15px;
+        font-weight: 600;
+        color: #d9534f;
+      }
+      #message.success {
+        color: #28a745;
+      }
+      .links {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.9em;
+        margin-bottom: 10px;
+      }
+      .links a {
+        color: #007bff;
+        cursor: pointer;
+        text-decoration: none;
+        font-weight: 600;
+      }
+      .links a:hover {
+        text-decoration: underline;
+        color: #0056b3;
+      }
+      /* Google login button style */
+      #google-login {
+        background: #db4437;
+        color: white;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrapper" role="main">
+      <h1 style="color: orangered">Welcome to Student Tracker</h1>
+      <p style="color: purple">Please log in or sign up to continue</p>
+
+      <div class="container">
+        <div id="message"></div>
+
+        <!-- LOGIN FORM -->
+        <form id="login-form" autocomplete="off" aria-label="Login form">
+          <h2>Login</h2>
+          <input
+            type="email"
+            id="login-email"
+            placeholder="Enter your email"
+            required
+          />
+          <input
+            type="password"
+            id="login-password"
+            placeholder="Enter your password"
+            required
+          />
+          <button type="submit">Log In</button>
+          <div class="links">
+            <a id="show-forgot" tabindex="0" role="button">Forgot Password?</a>
+            <a id="show-signup" tabindex="0" role="button">Sign Up</a>
+          </div>
+          <button
+            type="button"
+            id="google-login"
+            aria-label="Continue with Google"
+          >
+            <img
+              src="7123025_logo_google_g_icon.png"
+              alt="Google Logo"
+              style="width: 18px; vertical-align: middle"
+            />
+            Continue with Google
+          </button>
+        </form>
+
+        <!-- SIGNUP FORM -->
+        <form
+          id="signup-form"
+          autocomplete="off"
+          aria-label="Sign up form"
+          style="display: none"
+        >
+          <h2>Sign Up</h2>
+          <input
+            type="text"
+            id="signup-name"
+            placeholder="Enter your full name"
+            required
+          />
+          <input
+            type="email"
+            id="signup-email"
+            placeholder="Enter your email"
+            required
+          />
+          <input
+            type="password"
+            id="signup-password"
+            placeholder="Create a password"
+            required
+          />
+          <button type="submit">Sign Up</button>
+          <div class="links">
+            <a id="show-login" tabindex="0" role="button"
+              >Already have an account?</a
+            >
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Firebase JS SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
+
+    <script>
+      // Firebase config
+      const firebaseConfig = {
+        apiKey: "AIzaSyC1cLqVjj1L6zkKZZcZERW3yc8OK4DckVo",
+        authDomain: "login-db379.firebaseapp.com",
+        projectId: "login-db379",
+        storageBucket: "login-db379.firebasestorage.app",
+        messagingSenderId: "240048112137",
+        appId: "1:240048112137:web:de3d94d74834181cb9eed8",
+        measurementId: "G-VPQT97KNJJ",
+      };
+
+      // Initialize Firebase
+      firebase.initializeApp(firebaseConfig);
+      const auth = firebase.auth();
+
+      // Elements
+      const loginForm = document.getElementById("login-form");
+      const signupForm = document.getElementById("signup-form");
+      const messageDiv = document.getElementById("message");
+
+      const showSignupLink = document.getElementById("show-signup");
+      const showLoginLink = document.getElementById("show-login");
+
+      const googleLoginBtn = document.getElementById("google-login");
+
+      // Show signup form
+      showSignupLink.addEventListener("click", () => {
+        loginForm.style.display = "none";
+        signupForm.style.display = "block";
+        messageDiv.textContent = "";
+        messageDiv.className = "";
+      });
+
+      // Show login form
+      showLoginLink.addEventListener("click", () => {
+        signupForm.style.display = "none";
+        loginForm.style.display = "block";
+        messageDiv.textContent = "";
+        messageDiv.className = "";
+      });
+
+      // Show messages helper
+      function showMessage(msg, success = false) {
+        messageDiv.textContent = msg;
+        messageDiv.className = success ? "success" : "";
+        setTimeout(() => {
+          messageDiv.textContent = "";
+          messageDiv.className = "";
+        }, 4000);
+      }
+
+      // Login submit handler
+      loginForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const email = document.getElementById("login-email").value.trim();
+        const password = document.getElementById("login-password").value;
+
+        auth
+          .signInWithEmailAndPassword(email, password)
+          .then((userCredential) => {
+            showMessage(`Welcome back, ${userCredential.user.email}!`, true);
+            loginForm.reset();
+            // Don't redirect here — wait for onAuthStateChanged
+          })
+          .catch((error) => {
+            showMessage(error.message);
+          });
+      });
+
+      // Signup submit handler
+      signupForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = document.getElementById("signup-name").value.trim();
+        const email = document.getElementById("signup-email").value.trim();
+        const password = document.getElementById("signup-password").value;
+
+        auth
+          .createUserWithEmailAndPassword(email, password)
+          .then((userCredential) => {
+            userCredential.user.updateProfile({ displayName: name });
+            showMessage(`Account created! Welcome, ${name}`, true);
+            signupForm.reset();
+            signupForm.style.display = "none";
+            loginForm.style.display = "block";
+          })
+          .catch((error) => {
+            showMessage(error.message);
+          });
+      });
+
+      // Google sign-in
+      googleLoginBtn.addEventListener("click", () => {
+        const provider = new firebase.auth.GoogleAuthProvider();
+        auth
+          .signInWithPopup(provider)
+          .then((result) => {
+            showMessage(
+              `Welcome, ${result.user.displayName || result.user.email}!`,
+              true
+            );
+            loginForm.reset();
+            // Wait for onAuthStateChanged to redirect
+          })
+          .catch((error) => {
+            showMessage(`Google login failed: ${error.message}`);
+          });
+      });
+
+      // Redirect after successful login
+      auth.onAuthStateChanged((user) => {
+        if (user) {
+          window.location.href = "dashboard.html";
+        }
+      });
+    
+
+    </script>
+  </body>
+</html>

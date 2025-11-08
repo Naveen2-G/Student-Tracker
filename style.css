@@ -1,0 +1,192 @@
+/* Import Font */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+
+/* Root Variables */
+:root {
+  --primary: #2563eb;  /* Save button blue */
+  --secondary: #22c55e; /* Add button green */
+  --danger: #ef4444; /* Delete button red */
+  --bg: #f9fafb;
+  --card-bg: #ffffff;
+  --text-primary: #111827;
+  --text-secondary: #6b7280;
+  --fail-color: #dc2626;
+}
+
+/* Reset */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+#head {
+  text-align: center;
+  margin-bottom: 20px;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color:orangered;
+}
+body {
+  font-family: 'Inter', sans-serif;
+  background-color: var(--bg);
+  color: var(--text-primary);
+  padding: 20px;
+  line-height: 1.5;
+}
+
+h1 {
+  font-size: 2rem;
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 25px;
+}
+
+/* Button Base */
+button {
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 8px 14px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+}
+
+/* Button Variants */
+.add-btn {
+  background-color: var(--secondary);
+  color: white;
+}
+
+.save-btn {
+  background-color: var(--primary);
+  color: white;
+}
+
+.delete-btn {
+  background-color: var(--danger);
+  color: white;
+}
+
+/* Term Card */
+#addTermBtn {
+  background-color: var(--secondary);
+  color: white;
+  margin-bottom: 20px;
+}
+.term {
+  background: var(--card-bg);
+  border-radius: 10px;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.08);
+  margin-bottom: 25px;
+  padding: 20px;
+  border: 1px solid #e5e7eb;
+}
+
+.term-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.term-header h3 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+/* Table Styling */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 12px;
+  border: 1px solid #e5e7eb;
+}
+
+th, td {
+  padding: 12px 8px;
+  text-align: center;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+th {
+  background-color: var(--primary);
+  color: white;
+  font-weight: 600;
+}
+
+tr:nth-child(even) td {
+  background-color: #f3f4f6;
+}
+
+/* Points Column Highlight */
+td.points {
+  font-weight: 700;
+  color: var(--primary);
+}
+
+/* Fail Grade Highlight */
+td.grade-fail {
+  background-color: var(--fail-color);
+  color: white;
+  border-radius: 4px;
+  font-weight: 600;
+}
+
+/* TGPA & CGPA Display */
+.tgpa {
+  margin-top: 8px;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+#finalCgpa {
+  font-size: 1.3rem;
+  text-align: center;
+  margin: 25px 0;
+  color: var(--primary);
+}
+
+/* Chart Container */
+.chart-container {
+  background: var(--card-bg);
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  padding: 20px;
+  margin-top: 30px;
+  border: 1px solid #e5e7eb;
+}
+footer {
+    background: linear-gradient(90deg, #1f2937, #374151);
+    color: white;
+    text-align: center;
+    padding: 15px 10px;
+    margin-top: 30px;
+    font-size: 14px;
+    border-top: 2px solid #4b5563;
+    box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.2);
+}
+
+footer a {
+    color: #3b82f6;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+footer a:hover {
+    text-decoration: underline;
+    color: #60a5fa;
+}
+
+.footer-container {
+    max-width: 900px;
+    margin: auto;
+    line-height: 1.6;
+}
+

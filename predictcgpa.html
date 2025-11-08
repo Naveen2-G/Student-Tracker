@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CGPA Predictor</title>
+  <link rel="stylesheet" href="styles.css" />
+  
+
+</head>
+<body>
+
+  <header>
+    <h1>CGPA Predictor</h1>
+  </header>
+
+  <main>
+   
+    <section id="cgpa-predictor">
+      <h2>CGPA Predictor</h2>
+      <p style="color: red;"> check view program schema from ums to view your total credits semester wise</p><br>
+
+      <label for="currentCgpa">Current CGPA</label>
+      <input type="number" id="currentCgpa" step="0.01" min="0" max="10" placeholder="e.g. 7.09" />
+
+      <label for="currentCredits">Total Credits Completed</label>
+      <input type="number" id="currentCredits" min="0" placeholder="e.g. 22" />
+
+      <label for="targetCgpa">Target CGPA</label>
+      <input type="number" id="targetCgpa" step="0.01" min="0" max="10" placeholder="e.g. 7.4" />
+
+      <label for="nextTermCredits">Credits in Next Term</label>
+      <input type="number" id="nextTermCredits" min="0" placeholder="e.g. 26" />
+
+      <button onclick="updatePredictorResult()">Calculate Required TGPA</button>
+
+      <p id="predictorResult"></p>
+    </section>
+
+
+  </main>
+
+  
+
+  
+  <script src="cgpaPredictor.js"></script>
+</body>
+</html>
